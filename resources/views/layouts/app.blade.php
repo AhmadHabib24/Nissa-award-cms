@@ -3,19 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @php
-        $currentRoute = request()->route() ? request()->route()->getName() : null;
-        $currentUrl = '/'.request()->path();
-        $seo = \App\Models\SeoSetting::where(function($query) use ($currentRoute, $currentUrl) {
-            if ($currentRoute) {
-                $query->where('route_name', $currentRoute);
-            }
-            $query->orWhere('url', $currentUrl);
-        })->first();
-    @endphp
-
-    <title>{{ $seo ? $seo->title : View::yieldContent('title', 'Nissa Awards') }}</title>
-    @if($seo)
+    <title>{{ isset($seo) && $seo ? $seo->title : View::yieldContent('title', 'Nissa Awards') }}</title>
+    @if(isset($seo) && $seo)
         @if($seo->description)<meta name="description" content="{{ $seo->description }}">@endif
         @if($seo->keywords)<meta name="keywords" content="{{ $seo->keywords }}">@endif
         @if($seo->robots)<meta name="robots" content="{{ $seo->robots }}">@endif
@@ -42,10 +31,12 @@
     @endif
     <link rel="icon" type="image/png" href="{{ asset('images/nisaalogo.png') }}">
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=poppins:300,400,500,600,700,800,900&display=swap" rel="stylesheet" />
-    <!-- FontAwesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=poppins:400,600,700,800,900&display=swap" rel="stylesheet" />
+    <!-- FontAwesome for icons (non-blocking) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+    @stack('head')
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
@@ -58,9 +49,6 @@
     </style>
 </head>
 <body class="font-sans antialiased text-nissa-dark bg-nissa-light relative" x-data="{ searchOpen: false }">
-    
-    <!-- Alpine JS -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
     <!-- Fixed Left Social Bar -->
     <div class="hidden md:flex fixed left-0 top-1/2 transform -translate-y-1/2 z-50 bg-nissa-dark text-white rounded-r-3xl py-6 px-3 flex-col space-y-6 shadow-xl">
@@ -372,5 +360,6 @@
             body { padding-bottom: 5.5rem !important; }
         }
     </style>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </body>
 </html>

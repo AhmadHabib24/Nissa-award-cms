@@ -1,5 +1,7 @@
 @php
-    $sliders = \App\Models\Slider::where('is_active', true)->get();
+    $sliders = \Illuminate\Support\Facades\Cache::remember('components.sliders.active', now()->addMinutes(10), function () {
+        return \App\Models\Slider::query()->where('is_active', true)->get();
+    });
     
     $showTimer = false;
     $targetDate = null;
@@ -20,6 +22,7 @@
     
     @foreach($sliders as $index => $slider)
     <div x-show="currentSlide === {{ $index }}"
+         @if($index > 0) style="display: none;" @endif
          x-transition:enter="transition ease-out duration-1000"
          x-transition:enter-start="opacity-0 scale-105"
          x-transition:enter-end="opacity-100 scale-100"
@@ -29,7 +32,16 @@
          class="absolute inset-0 z-0 w-full h-full">
          
         <!-- Background Image & Overlay -->
-        <img src="{{ $slider->image ? asset('storage/' . $slider->image) : asset('images/nissabanner.jpeg') }}" alt="Hero Banner" class="absolute inset-0 w-full h-full object-cover opacity-70" />
+        @php
+            $heroImage = $slider->image ? asset('storage/'.$slider->image) : asset('images/nissabanner.jpeg');
+        @endphp
+        @if($index === 0)
+            @push('head')
+                <link rel="preload" as="image" href="{{ $heroImage }}">
+            @endpush
+        @endif
+        <img src="{{ $heroImage }}" alt="Hero Banner" class="absolute inset-0 w-full h-full object-cover opacity-70"
+             @if($index === 0) loading="eager" fetchpriority="high" decoding="async" @else loading="lazy" decoding="async" @endif />
         <div class="absolute inset-0 bg-gradient-to-r from-nissa-dark via-nissa-dark/80 to-transparent"></div>
         
         <!-- Abstract SVG decorative shape -->

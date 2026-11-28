@@ -2,10 +2,14 @@
 
 @section('title', 'Contact Us - Nissa Awards')
 
+@push('head')
+    <link rel="preload" as="image" href="{{ asset('images/nissabanner.jpeg') }}">
+@endpush
+
 @section('content')
 <div class="relative bg-nissa-dark pt-32 pb-20 lg:pt-40 lg:pb-24 overflow-hidden">
     <div class="absolute inset-0 z-0">
-        <img src="{{ asset('images/nissabanner.jpeg') }}" alt="Contact Nissa Awards" class="w-full h-full object-cover opacity-20">
+        <img src="{{ asset('images/nissabanner.jpeg') }}" alt="" role="presentation" class="w-full h-full object-cover opacity-20" loading="eager" fetchpriority="high" decoding="async">
     </div>
     
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">

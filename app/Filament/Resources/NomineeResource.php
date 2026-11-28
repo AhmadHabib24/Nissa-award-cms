@@ -5,7 +5,9 @@ namespace App\Filament\Resources;
 use App\Filament\Resources\NomineeResource\Pages;
 use App\Filament\Resources\NomineeResource\RelationManagers;
 use App\Models\Nominee;
+use App\Services\AdminVoteService;
 use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
@@ -144,6 +146,38 @@ class NomineeResource extends Resource
                     ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('addVotes')
+                    ->label('Add votes')
+                    ->icon('heroicon-o-plus-circle')
+                    ->color('success')
+                    ->modalHeading('Add votes for nominee')
+                    ->modalDescription('Creates valid vote records for this nominee. Each vote uses a unique internal email so public one-vote-per-email rules are not affected.')
+                    ->form([
+                        Forms\Components\TextInput::make('count')
+                            ->label('Number of votes to add')
+                            ->numeric()
+                            ->minValue(1)
+                            ->maxValue(1000)
+                            ->default(1)
+                            ->required(),
+                        Forms\Components\Textarea::make('note')
+                            ->label('Internal note (optional)')
+                            ->rows(2)
+                            ->maxLength(255),
+                    ])
+                    ->action(function (Nominee $record, array $data, AdminVoteService $adminVoteService): void {
+                        $added = $adminVoteService->addVotes(
+                            $record,
+                            (int) $data['count'],
+                            $data['note'] ?? null,
+                        );
+
+                        Notification::make()
+                            ->title("Added {$added} vote(s)")
+                            ->body("Votes for {$record->name} have been increased.")
+                            ->success()
+                            ->send();
+                    }),
                 Tables\Actions\EditAction::make(),
             ])
             ->bulkActions([

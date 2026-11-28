@@ -4,6 +4,8 @@ namespace App\Filament\Resources\VoteResource\Pages;
 
 use App\Filament\Resources\VoteResource;
 use App\Models\Category;
+use App\Models\Nominee;
+use App\Services\AdminVoteService;
 use App\Services\VoteExportService;
 use Filament\Actions;
 use Filament\Forms;
@@ -84,6 +86,59 @@ class ListVotes extends ListRecords
                         $data['date_to'],
                         $categoryId,
                     );
+                }),
+            Actions\Action::make('increaseVotes')
+                ->label('Add votes')
+                ->icon('heroicon-o-plus-circle')
+                ->color('success')
+                ->modalHeading('Add votes for a nominee')
+                ->modalDescription('Increase vote count for any nominee. Votes are recorded as valid admin entries.')
+                ->modalSubmitActionLabel('Add votes')
+                ->form([
+                    Forms\Components\Select::make('nominee_id')
+                        ->label('Nominee')
+                        ->searchable()
+                        ->required()
+                        ->options(
+                            Nominee::query()
+                                ->with('category:id,name')
+                                ->orderBy('name')
+                                ->get()
+                                ->mapWithKeys(fn (Nominee $nominee) => [
+                                    $nominee->id => sprintf(
+                                        '%s (%s)',
+                                        $nominee->name,
+                                        $nominee->category?->name ?? '-',
+                                    ),
+                                ])
+                                ->all()
+                        ),
+                    Forms\Components\TextInput::make('count')
+                        ->label('Number of votes to add')
+                        ->numeric()
+                        ->minValue(1)
+                        ->maxValue(1000)
+                        ->default(1)
+                        ->required(),
+                    Forms\Components\Textarea::make('note')
+                        ->label('Internal note (optional)')
+                        ->rows(2)
+                        ->maxLength(255),
+                ])
+                ->action(function (array $data, AdminVoteService $adminVoteService): void {
+                    $nominee = Nominee::query()->findOrFail($data['nominee_id']);
+
+                    $added = $adminVoteService->addVotes(
+                        $nominee,
+                        (int) $data['count'],
+                        $data['note'] ?? null,
+                    );
+
+                    Notification::make()
+                        ->title("Added {$added} vote(s)")
+                        ->body("Votes for {$nominee->name} have been increased.")
+                        ->success()
+                        ->send();
                 }),
             Actions\CreateAction::make(),
         ];

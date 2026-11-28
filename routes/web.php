@@ -14,15 +14,25 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    $categories = \App\Models\Category::all();
-    $featuredNominees = \App\Models\Nominee::with('category')->withCount('votes')->where('status', 'approved')->inRandomOrder()->get();
-    $teamMembers = \App\Models\TeamMember::where('is_active', true)->orderBy('sort_order')->get();
-    $pastWinners = \App\Models\PastWinner::where('is_active', true)->latest()->take(8)->get();
-    $partners = \App\Models\Partner::where('is_active', true)->orderBy('sort_order')->get();
-    $galleryImages = \App\Models\GalleryImage::where('is_active', true)->orderBy('sort_order')->get();
-    $videoGalleries = \App\Models\VideoGallery::where('is_active', true)->orderBy('sort_order')->get();
-    
-    return view('welcome', compact('categories', 'featuredNominees', 'teamMembers', 'pastWinners', 'partners', 'galleryImages', 'videoGalleries'));
+    $data = \Illuminate\Support\Facades\Cache::remember('home.page_data', now()->addMinutes(5), function () {
+        $categories = \App\Models\Category::query()->orderBy('name')->get(['id', 'name', 'edition_id']);
+        $featuredNominees = \App\Models\Nominee::query()
+            ->with('category:id,name')
+            ->withCount('votes')
+            ->where('status', 'approved')
+            ->inRandomOrder()
+            ->limit(12)
+            ->get();
+        $teamMembers = \App\Models\TeamMember::query()->where('is_active', true)->orderBy('sort_order')->get();
+        $pastWinners = \App\Models\PastWinner::query()->where('is_active', true)->latest()->take(8)->get();
+        $partners = \App\Models\Partner::query()->where('is_active', true)->orderBy('sort_order')->get();
+        $galleryImages = \App\Models\GalleryImage::query()->where('is_active', true)->orderBy('sort_order')->get();
+        $videoGalleries = \App\Models\VideoGallery::query()->where('is_active', true)->orderBy('sort_order')->get();
+
+        return compact('categories', 'featuredNominees', 'teamMembers', 'pastWinners', 'partners', 'galleryImages', 'videoGalleries');
+    });
+
+    return view('welcome', $data);
 })->name('home');
 
 Route::get('/about', function () {

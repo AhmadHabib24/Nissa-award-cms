@@ -6,20 +6,32 @@ use App\Models\Category;
 use App\Models\Nominee;
 use App\Models\Vote;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class VoteController extends Controller
 {
-    public function index()
+    public function index(Request $request): View
     {
-        $categories = Category::all();
-        return view('vote.index', compact('categories'));
+        $categories = Category::query()->orderBy('name')->get();
+
+        $categoryId = $request->integer('category') ?: $categories->first()?->id;
+        $category = $categories->firstWhere('id', $categoryId) ?? $categories->first();
+
+        $nominees = $category
+            ? Nominee::query()
+                ->where('category_id', $category->id)
+                ->where('status', 'approved')
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        return view('vote.index', compact('categories', 'category', 'nominees'));
     }
 
-    public function show($id)
+    public function show($id): RedirectResponse
     {
-        $category = Category::findOrFail($id);
-        $nominees = Nominee::where('category_id', $category->id)->where('status', 'approved')->get();
-        return view('vote.show', compact('category', 'nominees'));
+        return redirect()->route('vote.index', ['category' => $id]);
     }
 
     public function store(Request $request, $id)
@@ -51,6 +63,8 @@ class VoteController extends Controller
         $vote->ip_address = $request->ip();
         $vote->save();
 
-        return back()->with('success', 'Your vote for ' . $nominee->name . ' has been recorded successfully!');
+        return redirect()
+            ->route('vote.index', ['category' => $nominee->category_id])
+            ->with('success', 'Your vote for '.$nominee->name.' has been recorded successfully!');
     }
 }

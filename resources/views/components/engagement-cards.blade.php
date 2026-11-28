@@ -1,5 +1,7 @@
 @php
-    $cards = \App\Models\EngagementCard::orderBy('order')->get();
+    $cards = \Illuminate\Support\Facades\Cache::remember('components.engagement_cards', now()->addMinutes(10), function () {
+        return \App\Models\EngagementCard::query()->orderBy('order')->get();
+    });
 @endphp
 <section class="py-24 relative bg-[#fdfaf6] overflow-hidden">
     <!-- Decorative elements -->

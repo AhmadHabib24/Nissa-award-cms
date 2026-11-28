@@ -47,7 +47,14 @@
 @php
     $schedules = collect();
     if(isset($currentEdition)) {
-        $schedules = \App\Models\EventSchedule::where('edition_id', $currentEdition->id)->orderBy('order', 'asc')->get();
+        $schedules = \Illuminate\Support\Facades\Cache::remember(
+            'components.event_schedules.'.$currentEdition->id,
+            now()->addMinutes(10),
+            fn () => \App\Models\EventSchedule::query()
+                ->where('edition_id', $currentEdition->id)
+                ->orderBy('order')
+                ->get()
+        );
     }
 @endphp
                 <div class="flex flex-col">
