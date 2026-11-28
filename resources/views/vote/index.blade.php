@@ -42,22 +42,40 @@
                 <p class="text-gray-500">Voting categories will be announced soon.</p>
             </div>
         @else
-            <div class="sticky top-20 z-30 bg-nissa-light/95 backdrop-blur-sm py-4 -mx-4 px-4 sm:mx-0 sm:px-0 mb-10">
+            <div class="relative z-0 mb-12 max-w-3xl mx-auto">
                 <p class="text-xs font-bold uppercase tracking-widest text-nissa-magenta text-center mb-3">Step 1 — Choose category</p>
-                <div class="flex flex-wrap justify-center gap-2 md:gap-3 max-w-5xl mx-auto">
-                    @foreach($categories as $cat)
-                        <a href="{{ route('vote.index', ['category' => $cat->id]) }}"
-                           class="px-4 py-2 md:px-5 md:py-2.5 rounded-full font-bold text-xs md:text-sm shadow-sm transition border
-                           {{ $category && $category->id === $cat->id
-                               ? 'bg-nissa-magenta text-white border-nissa-magenta'
-                               : 'bg-white text-nissa-dark border-gray-200 hover:border-nissa-magenta hover:text-nissa-magenta' }}">
-                            {{ $cat->name }}
-                        </a>
-                    @endforeach
-                </div>
+
+                <form method="GET" action="{{ route('vote.index') }}" class="mb-4">
+                    <label for="vote-category-select" class="sr-only">Category</label>
+                    <select id="vote-category-select" name="category" onchange="this.form.submit()"
+                        class="w-full rounded-2xl border-2 border-gray-200 bg-white px-5 py-4 text-base font-semibold text-nissa-dark shadow-sm focus:border-nissa-magenta focus:ring-2 focus:ring-nissa-magenta/30 outline-none transition">
+                        @foreach($categories as $cat)
+                            <option value="{{ $cat->id }}" @selected($category && $category->id === $cat->id)>
+                                {{ $cat->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                </form>
+
+                @if($categories->count() <= 12)
+                    <div class="flex flex-wrap justify-center gap-2">
+                        @foreach($categories as $cat)
+                            <a href="{{ route('vote.index', ['category' => $cat->id]) }}"
+                               class="px-4 py-2 rounded-full font-bold text-xs shadow-sm transition border
+                               {{ $category && $category->id === $cat->id
+                                   ? 'bg-nissa-magenta text-white border-nissa-magenta'
+                                   : 'bg-white text-nissa-dark border-gray-200 hover:border-nissa-magenta hover:text-nissa-magenta' }}">
+                                {{ $cat->name }}
+                            </a>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="text-center text-xs text-gray-500">Use the dropdown above to switch between {{ $categories->count() }} categories.</p>
+                @endif
             </div>
 
             @if($category)
+                <div class="relative z-0">
                 <div class="text-center mb-12">
                     <p class="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Step 2 — Vote in this category</p>
                     <h2 class="text-2xl md:text-4xl font-black text-nissa-dark tracking-tight uppercase">{{ $category->name }}</h2>
@@ -90,6 +108,7 @@
                             <p class="text-gray-500">Nominees for this category will be announced soon.</p>
                         </div>
                     @endforelse
+                </div>
                 </div>
             @endif
         @endif

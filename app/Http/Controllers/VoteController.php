@@ -13,10 +13,15 @@ class VoteController extends Controller
 {
     public function index(Request $request): View
     {
-        $categories = Category::query()->orderBy('name')->get();
+        $categories = Category::query()
+            ->whereHas('nominees', fn ($query) => $query->where('status', 'approved'))
+            ->orderBy('name')
+            ->get();
 
-        $categoryId = $request->integer('category') ?: $categories->first()?->id;
-        $category = $categories->firstWhere('id', $categoryId) ?? $categories->first();
+        $categoryId = $request->integer('category');
+        $category = $categoryId
+            ? (Category::query()->find($categoryId) ?? $categories->first())
+            : $categories->first();
 
         $nominees = $category
             ? Nominee::query()
