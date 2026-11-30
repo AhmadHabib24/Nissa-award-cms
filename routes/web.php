@@ -15,13 +15,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $data = \Illuminate\Support\Facades\Cache::remember('home.page_data', now()->addMinutes(5), function () {
-        $categories = \App\Models\Category::query()->orderBy('name')->get(['id', 'name', 'edition_id']);
+        $categories = \App\Models\Category::query()
+            ->whereHas('nominees', fn ($q) => $q->where('status', 'approved'))
+            ->orderBy('name')
+            ->get(['id', 'name', 'edition_id']);
         $featuredNominees = \App\Models\Nominee::query()
             ->with('category:id,name')
             ->withCount('votes')
             ->where('status', 'approved')
-            ->inRandomOrder()
-            ->limit(12)
+            ->orderBy('name')
             ->get();
         $teamMembers = \App\Models\TeamMember::query()->where('is_active', true)->orderBy('sort_order')->get();
         $pastWinners = \App\Models\PastWinner::query()->where('is_active', true)->latest()->take(8)->get();

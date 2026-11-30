@@ -18,20 +18,27 @@ class VoteController extends Controller
             ->orderBy('name')
             ->get();
 
-        $categoryId = $request->integer('category');
-        $category = $categoryId
-            ? (Category::query()->find($categoryId) ?? $categories->first())
-            : $categories->first();
+        $categoryFilter = $request->input('category');
+        $showAll = blank($categoryFilter) || $categoryFilter === 'all';
 
-        $nominees = $category
-            ? Nominee::query()
-                ->where('category_id', $category->id)
-                ->where('status', 'approved')
-                ->orderBy('name')
-                ->get()
-            : collect();
+        $nomineesQuery = Nominee::query()
+            ->with('category:id,name')
+            ->where('status', 'approved')
+            ->orderBy('name');
 
-        return view('vote.index', compact('categories', 'category', 'nominees'));
+        $category = null;
+
+        if (! $showAll) {
+            $categoryId = (int) $categoryFilter;
+            $category = Category::query()->find($categoryId) ?? $categories->first();
+            if ($category) {
+                $nomineesQuery->where('category_id', $category->id);
+            }
+        }
+
+        $nominees = $nomineesQuery->paginate(12)->withQueryString();
+
+        return view('vote.index', compact('categories', 'category', 'nominees', 'showAll', 'categoryFilter'));
     }
 
     public function show($id): RedirectResponse
@@ -47,6 +54,7 @@ class VoteController extends Controller
             'voter_name' => 'required|string|max:255',
             'voter_email' => 'required|email',
             'voter_phone' => 'required|string|max:20',
+            'return_category' => 'nullable|string',
         ]);
 
         $existingVote = Vote::where('voter_email', $request->voter_email)
@@ -68,8 +76,13 @@ class VoteController extends Controller
         $vote->ip_address = $request->ip();
         $vote->save();
 
+        $returnCategory = $request->input('return_category');
+        $params = ($returnCategory && $returnCategory !== '')
+            ? ['category' => $returnCategory]
+            : [];
+
         return redirect()
-            ->route('vote.index', ['category' => $nominee->category_id])
+            ->route('vote.index', $params)
             ->with('success', 'Your vote for '.$nominee->name.' has been recorded successfully!');
     }
 }

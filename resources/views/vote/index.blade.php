@@ -7,8 +7,7 @@
         <div class="text-center mb-10">
             <h1 class="text-4xl md:text-6xl font-black text-nissa-dark tracking-tight mb-4">Cast Your Vote</h1>
             <p class="text-lg text-gray-600 max-w-3xl mx-auto">
-                Select a category below, then click <strong class="text-nissa-magenta">Vote Now</strong> on your chosen nominee.
-                Switch categories anytime using the buttons above — no need to go back to a separate page.
+                Default is <strong class="text-nissa-magenta">All Categories</strong>. Pick a category to narrow the list, then click <strong class="text-nissa-magenta">Vote Now</strong> on your chosen nominee.
             </p>
         </div>
 
@@ -37,7 +36,7 @@
             </div>
         @endif
 
-        @if($categories->isEmpty())
+        @if($categories->isEmpty() && $nominees->isEmpty())
             <div class="py-16 bg-white rounded-xl shadow-sm border border-gray-100 text-center">
                 <p class="text-gray-500">Voting categories will be announced soon.</p>
             </div>
@@ -45,41 +44,39 @@
             <div class="relative z-0 mb-12 max-w-3xl mx-auto">
                 <p class="text-xs font-bold uppercase tracking-widest text-nissa-magenta text-center mb-3">Step 1 — Choose category</p>
 
-                <form method="GET" action="{{ route('vote.index') }}" class="mb-4">
+                <form method="GET" action="{{ route('vote.index') }}" class="mb-2">
                     <label for="vote-category-select" class="sr-only">Category</label>
                     <select id="vote-category-select" name="category" onchange="this.form.submit()"
                         class="w-full rounded-2xl border-2 border-gray-200 bg-white px-5 py-4 text-base font-semibold text-nissa-dark shadow-sm focus:border-nissa-magenta focus:ring-2 focus:ring-nissa-magenta/30 outline-none transition">
+                        <option value="all" @selected($showAll)>All Categories</option>
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}" @selected($category && $category->id === $cat->id)>
+                            <option value="{{ $cat->id }}" @selected(!$showAll && $category && $category->id === $cat->id)>
                                 {{ $cat->name }}
                             </option>
                         @endforeach
                     </select>
                 </form>
-
-                @if($categories->count() <= 12)
-                    <div class="flex flex-wrap justify-center gap-2">
-                        @foreach($categories as $cat)
-                            <a href="{{ route('vote.index', ['category' => $cat->id]) }}"
-                               class="px-4 py-2 rounded-full font-bold text-xs shadow-sm transition border
-                               {{ $category && $category->id === $cat->id
-                                   ? 'bg-nissa-magenta text-white border-nissa-magenta'
-                                   : 'bg-white text-nissa-dark border-gray-200 hover:border-nissa-magenta hover:text-nissa-magenta' }}">
-                                {{ $cat->name }}
-                            </a>
-                        @endforeach
-                    </div>
-                @else
-                    <p class="text-center text-xs text-gray-500">Use the dropdown above to switch between {{ $categories->count() }} categories.</p>
-                @endif
+                <p class="text-center text-xs text-gray-500">
+                    Showing {{ $nominees->total() }} nominee(s)
+                    @if($showAll)
+                        across all categories
+                    @elseif($category)
+                        in {{ $category->name }}
+                    @endif
+                </p>
             </div>
 
-            @if($category)
-                <div class="relative z-0">
+            <div class="relative z-0">
                 <div class="text-center mb-12">
-                    <p class="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Step 2 — Vote in this category</p>
-                    <h2 class="text-2xl md:text-4xl font-black text-nissa-dark tracking-tight uppercase">{{ $category->name }}</h2>
-                    @if($category->description)
+                    <p class="text-xs font-bold uppercase tracking-widest text-gray-500 mb-2">Step 2 — Vote for a nominee</p>
+                    <h2 class="text-2xl md:text-4xl font-black text-nissa-dark tracking-tight uppercase">
+                        @if($showAll)
+                            All Categories
+                        @elseif($category)
+                            {{ $category->name }}
+                        @endif
+                    </h2>
+                    @if(!$showAll && $category?->description)
                         <p class="text-gray-600 max-w-3xl mx-auto mt-4">{{ $category->description }}</p>
                     @endif
                 </div>
@@ -90,6 +87,9 @@
                             <img src="{{ $nominee->profile_photo ? Storage::url($nominee->profile_photo) : 'https://ui-avatars.com/api/?name='.urlencode($nominee->name).'&background=f3f4f6&color=9D2254' }}" alt="{{ $nominee->name }}" class="w-full h-72 object-cover" loading="lazy" />
                             <div class="p-6 flex-grow flex flex-col">
                                 <h3 class="font-bold text-2xl text-nissa-dark">{{ $nominee->name }}</h3>
+                                @if($showAll)
+                                    <p class="text-nissa-magenta text-sm font-bold mb-2 uppercase tracking-wide">{{ $nominee->category->name ?? 'Nominee' }}</p>
+                                @endif
                                 <p class="text-nissa-sage text-sm font-medium mb-4 uppercase tracking-wide">{{ $nominee->profession ?? 'Nominee' }}</p>
 
                                 @if($nominee->bio)
@@ -105,12 +105,17 @@
                         </div>
                     @empty
                         <div class="col-span-full py-12 bg-white rounded-xl shadow-sm border border-gray-100 text-center">
-                            <p class="text-gray-500">Nominees for this category will be announced soon.</p>
+                            <p class="text-gray-500">No nominees found for this selection.</p>
                         </div>
                     @endforelse
                 </div>
-                </div>
-            @endif
+
+                @if($nominees->hasPages())
+                    <div class="mt-12">
+                        {{ $nominees->onEachSide(1)->links() }}
+                    </div>
+                @endif
+            </div>
         @endif
     </div>
 
@@ -129,6 +134,7 @@
 
                 <form :action="'/vote/' + selectedNomineeId" method="POST">
                     @csrf
+                    <input type="hidden" name="return_category" value="{{ $showAll ? 'all' : ($category?->id ?? 'all') }}">
                     <div class="mb-4">
                         <input type="text" name="voter_name" required placeholder="Enter your full name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
                     </div>
