@@ -12,12 +12,26 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        \App\Models\User::firstOrCreate([
-            'email' => 'admin@nissaawards.com'
-        ], [
-            'name' => 'Admin User',
-            'password' => bcrypt('password'), // password is 'password'
-        ]);
+        $adminEmail = env('ADMIN_EMAIL', 'admin@nissaawards.com');
+        $adminPassword = env('ADMIN_PASSWORD');
+
+        if ($adminPassword) {
+            \App\Models\User::updateOrCreate(
+                ['email' => $adminEmail],
+                [
+                    'name' => env('ADMIN_NAME', 'Admin User'),
+                    'password' => $adminPassword,
+                ]
+            );
+        } elseif (app()->environment('local', 'testing')) {
+            \App\Models\User::firstOrCreate(
+                ['email' => $adminEmail],
+                [
+                    'name' => 'Admin User',
+                    'password' => 'password',
+                ]
+            );
+        }
 
         \App\Models\Edition::updateOrCreate(
             ['year' => '2026'],
