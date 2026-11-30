@@ -13,18 +13,18 @@ class SyncAdminPassword extends Command
 
     public function handle(): int
     {
-        $email = env('ADMIN_EMAIL', 'admin@nissaawards.com');
-        $password = env('ADMIN_PASSWORD');
+        $email = config('admin.email');
+        $password = config('admin.password');
 
         if (! $password || strlen($password) < 12) {
-            $this->error('Set ADMIN_PASSWORD in .env (at least 12 characters).');
+            $this->error('Set ADMIN_PASSWORD in .env (at least 12 characters), then run: php artisan config:clear');
 
             return self::FAILURE;
         }
 
         $user = User::firstOrCreate(
             ['email' => $email],
-            ['name' => env('ADMIN_NAME', 'Admin User')]
+            ['name' => config('admin.name')]
         );
 
         $user->password = $password;

@@ -12,14 +12,14 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $adminEmail = env('ADMIN_EMAIL', 'admin@nissaawards.com');
-        $adminPassword = env('ADMIN_PASSWORD');
+        $adminEmail = config('admin.email');
+        $adminPassword = config('admin.password');
 
         if ($adminPassword) {
             \App\Models\User::updateOrCreate(
                 ['email' => $adminEmail],
                 [
-                    'name' => env('ADMIN_NAME', 'Admin User'),
+                    'name' => config('admin.name'),
                     'password' => $adminPassword,
                 ]
             );
