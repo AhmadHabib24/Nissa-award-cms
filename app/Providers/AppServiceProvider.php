@@ -6,7 +6,9 @@ use App\Models\Announcement;
 use App\Models\Edition;
 use App\Models\Setting;
 use App\Models\SocialLink;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -24,7 +26,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        \Illuminate\Support\Facades\View::composer('layouts.app', function ($view) {
+        Paginator::useTailwind();
+
+        View::composer('layouts.app', function ($view) {
             $currentRoute = request()->route() ? request()->route()->getName() : null;
             $currentUrl = '/'.request()->path();
 
@@ -43,10 +47,6 @@ class AppServiceProvider extends ServiceProvider
                 }
             );
 
-            $view->with('seo', $seo);
-        });
-
-        \Illuminate\Support\Facades\View::composer('*', function ($view) {
             $shared = Cache::remember('layout.shared_data', now()->addMinutes(10), function () {
                 return [
                     'currentEdition' => Edition::query()
@@ -60,7 +60,7 @@ class AppServiceProvider extends ServiceProvider
                 ];
             });
 
-            $view->with($shared);
+            $view->with(array_merge(['seo' => $seo], $shared));
         });
     }
 }

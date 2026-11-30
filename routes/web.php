@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,29 +14,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/', function () {
-    $data = \Illuminate\Support\Facades\Cache::remember('home.page_data', now()->addMinutes(5), function () {
-        $categories = \App\Models\Category::query()
-            ->whereHas('nominees', fn ($q) => $q->where('status', 'approved'))
-            ->orderBy('name')
-            ->get(['id', 'name', 'edition_id']);
-        $featuredNominees = \App\Models\Nominee::query()
-            ->with('category:id,name')
-            ->withCount('votes')
-            ->where('status', 'approved')
-            ->orderBy('name')
-            ->get();
-        $teamMembers = \App\Models\TeamMember::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $pastWinners = \App\Models\PastWinner::query()->where('is_active', true)->latest()->take(8)->get();
-        $partners = \App\Models\Partner::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $galleryImages = \App\Models\GalleryImage::query()->where('is_active', true)->orderBy('sort_order')->get();
-        $videoGalleries = \App\Models\VideoGallery::query()->where('is_active', true)->orderBy('sort_order')->get();
-
-        return compact('categories', 'featuredNominees', 'teamMembers', 'pastWinners', 'partners', 'galleryImages', 'videoGalleries');
-    });
-
-    return view('welcome', $data);
-})->name('home');
+Route::get('/', HomeController::class)->name('home');
 
 Route::get('/about', function () {
     return view('about');

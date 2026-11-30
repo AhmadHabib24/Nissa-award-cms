@@ -37,7 +37,7 @@ class AdminVoteService
 
         DB::transaction(fn () => Vote::query()->insert($rows));
 
-        Cache::forget('home.page_data');
+        Cache::forget('home.static_data');
 
         return $count;
     }

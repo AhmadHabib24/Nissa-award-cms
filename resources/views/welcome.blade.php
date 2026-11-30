@@ -14,7 +14,12 @@
 
 <x-core-team :teamMembers="$teamMembers" />
 
-<x-featured-nominees :nominees="$featuredNominees" :categories="$categories" />
+<x-featured-nominees
+    :nominees="$featuredNominees"
+    :categories="$categories"
+    :show-all="$showAll"
+    :category-filter="$categoryFilter"
+/>
 
 <x-hall-of-fame :pastWinners="$pastWinners" />
 

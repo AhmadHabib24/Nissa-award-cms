@@ -4,7 +4,7 @@
         @if($images->count() > 0)
             @foreach($images as $image)
             <div class="w-full aspect-square relative group overflow-hidden">
-                <img src="{{ Storage::url($image->image) }}" alt="{{ $image->title ?? 'Event Gallery' }}" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110">
+                <img src="{{ Storage::url($image->image) }}" alt="{{ $image->title ?? 'Event Gallery' }}" class="w-full h-full object-cover transform transition-transform duration-700 group-hover:scale-110" loading="lazy" decoding="async">
                 <div class="absolute inset-0 {{ ['bg-nissa-magenta', 'bg-nissa-sage', 'bg-nissa-pink', 'bg-nissa-dark'][$loop->index % 4] }} opacity-0 group-hover:opacity-30 transition-opacity duration-300"></div>
             </div>
             @endforeach

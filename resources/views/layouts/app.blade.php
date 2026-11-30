@@ -32,7 +32,9 @@
     <link rel="icon" type="image/png" href="{{ asset('images/nisaalogo.png') }}">
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link href="https://fonts.bunny.net/css?family=poppins:400,600,700,800,900&display=swap" rel="stylesheet" />
+    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
+    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+    <link href="https://fonts.bunny.net/css?family=poppins:400,600,700,800&display=swap" rel="stylesheet" />
     <!-- FontAwesome for icons (non-blocking) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
@@ -259,7 +261,7 @@
 
     @if(isset($activeAnnouncement) && $activeAnnouncement)
     <!-- Announcement Modal -->
-    <div x-data="{ showAnnouncement: true }" x-show="showAnnouncement" class="fixed inset-0 z-[110] flex items-center justify-center p-4" x-cloak style="display: none;">
+    <div x-data="{ showAnnouncement: false }" x-init="setTimeout(() => showAnnouncement = true, 3000)" x-show="showAnnouncement" class="fixed inset-0 z-[110] flex items-center justify-center p-4" x-cloak style="display: none;">
         <!-- Backdrop -->
         <div class="fixed inset-0 bg-nissa-dark/80 backdrop-blur-sm" @click="showAnnouncement = false"
              x-transition:enter="transition ease-out duration-300"
