@@ -50,11 +50,7 @@ class AppServiceProvider extends ServiceProvider
 
             $shared = Cache::remember('layout.shared_data', now()->addMinutes(10), function () {
                 return [
-                    'currentEdition' => Edition::query()
-                        ->where('status', 'active')
-                        ->where('is_active', true)
-                        ->orderByDesc('year')
-                        ->first(),
+                    'currentEdition' => Edition::currentForSite(),
                     'socialLinks' => SocialLink::query()->where('is_active', true)->get(),
                     'settings' => Setting::query()->pluck('value', 'key')->all(),
                     'activeAnnouncement' => Announcement::query()->where('is_active', true)->latest()->first(),

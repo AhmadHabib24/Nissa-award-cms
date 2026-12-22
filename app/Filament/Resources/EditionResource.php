@@ -48,6 +48,8 @@ class EditionResource extends Resource
                     ->default('upcoming')
                     ->required(),
                 Forms\Components\Toggle::make('is_active')
+                    ->label('Show on homepage & voting')
+                    ->helperText('The highest year with this enabled is used for Event Breakdown and the site header. Turn off older years (e.g. 2024) when promoting a new edition.')
                     ->required(),
             ]);
     }
