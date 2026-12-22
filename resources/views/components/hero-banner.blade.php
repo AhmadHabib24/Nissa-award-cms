@@ -1,4 +1,6 @@
 @php
+    $currentEdition = $currentEdition ?? \App\Models\Edition::currentForSite();
+
     $sliders = \Illuminate\Support\Facades\Cache::remember('components.sliders.active', now()->addMinutes(10), function () {
         return \App\Models\Slider::query()->where('is_active', true)->get();
     });

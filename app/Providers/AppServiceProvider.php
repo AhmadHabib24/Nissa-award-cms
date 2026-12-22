@@ -29,7 +29,24 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useTailwind();
 
-        View::composer('layouts.app', function ($view) {
+        $shareSiteData = function ($view): void {
+            if (array_key_exists('currentEdition', $view->getData())) {
+                return;
+            }
+
+            $view->with(Cache::remember('layout.shared_data', now()->addMinutes(10), function () {
+                return [
+                    'currentEdition' => Edition::currentForSite(),
+                    'socialLinks' => SocialLink::query()->where('is_active', true)->get(),
+                    'settings' => Setting::query()->pluck('value', 'key')->all(),
+                    'activeAnnouncement' => Announcement::query()->where('is_active', true)->latest()->first(),
+                ];
+            }));
+        };
+
+        View::composer(['welcome', 'components.event-schedule', 'components.hero-banner'], $shareSiteData);
+
+        View::composer('layouts.app', function ($view) use ($shareSiteData) {
             $currentRoute = request()->route() ? request()->route()->getName() : null;
             $currentUrl = '/'.request()->path();
 
@@ -48,14 +65,8 @@ class AppServiceProvider extends ServiceProvider
                 }
             );
 
-            $shared = Cache::remember('layout.shared_data', now()->addMinutes(10), function () {
-                return [
-                    'currentEdition' => Edition::currentForSite(),
-                    'socialLinks' => SocialLink::query()->where('is_active', true)->get(),
-                    'settings' => Setting::query()->pluck('value', 'key')->all(),
-                    'activeAnnouncement' => Announcement::query()->where('is_active', true)->latest()->first(),
-                ];
-            });
+            $shareSiteData($view);
+            $shared = $view->getData();
 
             $settings = $shared['settings'] ?? [];
             $pageTitle = ($seo && $seo->title)

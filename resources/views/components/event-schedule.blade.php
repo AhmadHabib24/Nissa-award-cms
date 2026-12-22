@@ -1,3 +1,7 @@
+@php
+    // Rendered inside @section('content') before layout composers run — resolve edition here.
+    $currentEdition = $currentEdition ?? \App\Models\Edition::currentForSite();
+@endphp
 <section class="py-24 bg-white relative overflow-hidden">
     <!-- Faint Triangle Pattern Background (Left Side) -->
     <div class="absolute left-0 top-0 bottom-0 w-1/3 opacity-5 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #9D2254 1px, transparent 0); background-size: 32px 32px;"></div>
