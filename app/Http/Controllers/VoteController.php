@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Nominee;
 use App\Models\Vote;
 use App\Support\VoteCaptcha;
+use App\Support\VotePhone;
 use App\Support\VotingSettings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Cache;
@@ -103,6 +104,26 @@ class VoteController extends Controller
                 ->with('error', 'This email has already been used to vote. Only one vote is allowed per email address.');
         }
 
+        $phoneNormalized = VotePhone::normalize($request->voter_phone);
+
+        if ($phoneNormalized === null || strlen($phoneNormalized) < 10) {
+            return back()
+                ->withInput()
+                ->with('error', 'Please enter a valid phone number.');
+        }
+
+        $existingPhoneVote = Vote::query()
+            ->where('edition_id', $nominee->edition_id)
+            ->where('source', 'user')
+            ->where('voter_phone_normalized', $phoneNormalized)
+            ->exists();
+
+        if ($existingPhoneVote) {
+            return back()
+                ->withInput()
+                ->with('error', 'This phone number has already been used to vote. Only one vote is allowed per phone number.');
+        }
+
         [$status, $reason] = $this->assessVoteRisk($request);
 
         $vote = new Vote();
@@ -112,6 +133,7 @@ class VoteController extends Controller
         $vote->voter_name = $request->voter_name;
         $vote->voter_email = $email;
         $vote->voter_phone = $request->voter_phone;
+        $vote->voter_phone_normalized = $phoneNormalized;
         $vote->ip_address = $request->ip();
         $vote->source = 'user';
         $vote->status = $status;
