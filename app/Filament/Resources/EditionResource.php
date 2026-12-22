@@ -7,6 +7,8 @@ use App\Filament\Resources\EditionResource\RelationManagers;
 use App\Models\Edition;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Forms\Get;
+use Filament\Forms\Set;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -48,13 +50,21 @@ class EditionResource extends Resource
                     ->options([
                         'upcoming' => 'Upcoming',
                         'active' => 'Active',
-                        'completed' => 'Completed',
+                        'completed' => 'Completed (hidden from homepage)',
                     ])
                     ->default('upcoming')
+                    ->live()
+                    ->afterStateUpdated(function (?string $state, Set $set): void {
+                        if ($state === 'completed') {
+                            $set('is_active', false);
+                        }
+                    })
                     ->required(),
                 Forms\Components\Toggle::make('is_active')
                     ->label('Show on homepage & voting')
-                    ->helperText('The highest year with this enabled is used for Event Breakdown and the site header. Turn off older years (e.g. 2024) when promoting a new edition.')
+                    ->helperText('Only Active or Upcoming editions can appear on the homepage. Completed editions are always hidden.')
+                    ->disabled(fn (Get $get): bool => $get('status') === 'completed')
+                    ->dehydrated()
                     ->required(),
             ]);
     }
