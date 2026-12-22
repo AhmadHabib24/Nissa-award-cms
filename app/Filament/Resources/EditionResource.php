@@ -25,7 +25,12 @@ class EditionResource extends Resource
             ->schema([
                 Forms\Components\TextInput::make('year')
                     ->required()
-                    ->maxLength(255),
+                    ->maxLength(255)
+                    ->numeric()
+                    ->minValue(2000)
+                    ->maxValue(2100)
+                    ->unique(table: Edition::class, column: 'year', ignoreRecord: true)
+                    ->helperText('One row per year only. If this year already exists in the list, click Edit on that row — do not create again.'),
                 Forms\Components\Textarea::make('description')
                     ->label('Edition Description (Theory Content)')
                     ->rows(4)
