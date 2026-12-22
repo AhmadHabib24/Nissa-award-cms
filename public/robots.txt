@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /livewire/
+
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+
+Sitemap: https://nissaawards.com/sitemap.xml

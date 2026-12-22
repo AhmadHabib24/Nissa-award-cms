@@ -55,7 +55,11 @@
                         </div>
                         <div class="ml-6">
                             <h4 class="text-xl font-bold text-nissa-dark mb-2">Email Us</h4>
-                            <p class="text-gray-600">{{ $settings['email'] ?? 'contact@nissaawards.com' }}</p>
+                            <p class="text-gray-600">
+                                <a href="mailto:{{ $contactEmail ?? ($settings['email'] ?? 'contact@nissaawards.com') }}" class="text-nissa-magenta hover:underline">
+                                    {{ $contactEmail ?? ($settings['email'] ?? 'contact@nissaawards.com') }}
+                                </a>
+                            </p>
                             <p class="text-sm text-gray-400 mt-1">We typically reply within 24 hours.</p>
                         </div>
                     </div>
@@ -66,7 +70,10 @@
                         </div>
                         <div class="ml-6">
                             <h4 class="text-xl font-bold text-nissa-dark mb-2">Call Us</h4>
-                            <p class="text-gray-600">{{ $settings['phone'] ?? '+92 309 7961212' }}</p>
+                            @php $phoneDisplay = $contactPhone ?? ($settings['phone'] ?? '+92 309 7961212'); $phoneTel = preg_replace('/[^\d+]/', '', $phoneDisplay); @endphp
+                            <p class="text-gray-600">
+                                <a href="tel:{{ $phoneTel }}" class="text-nissa-magenta hover:underline">{{ $phoneDisplay }}</a>
+                            </p>
                             <p class="text-sm text-gray-400 mt-1">Mon-Fri from 9am to 6pm.</p>
                         </div>
                     </div>

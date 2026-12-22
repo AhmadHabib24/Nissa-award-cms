@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use App\Models\Edition;
 use App\Models\Setting;
 use App\Models\SocialLink;
+use App\Support\StructuredDataBuilder;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\View;
@@ -60,7 +61,36 @@ class AppServiceProvider extends ServiceProvider
                 ];
             });
 
-            $view->with(array_merge(['seo' => $seo], $shared));
+            $settings = $shared['settings'] ?? [];
+            $pageTitle = ($seo && $seo->title)
+                ? $seo->title
+                : 'Nissa Awards | Empowering Women';
+            $pageDescription = ($seo && $seo->description)
+                ? $seo->description
+                : 'Nissa Awards celebrates women empowerment, leadership, and innovation. Vote for nominees, partner with us, or join the ceremony.';
+            $pageCanonical = ($seo && $seo->canonical_url)
+                ? $seo->canonical_url
+                : url()->current();
+            $agentMarkdownUrl = url()->full().(str_contains(url()->full(), '?') ? '&' : '?').'format=markdown';
+
+            $structuredData = StructuredDataBuilder::graph(
+                $settings,
+                $shared['socialLinks'] ?? [],
+                $pageCanonical,
+                $pageTitle,
+                $pageDescription,
+            );
+
+            $view->with(array_merge($shared, [
+                'seo' => $seo,
+                'pageTitle' => $pageTitle,
+                'pageDescription' => $pageDescription,
+                'pageCanonical' => $pageCanonical,
+                'agentMarkdownUrl' => $agentMarkdownUrl,
+                'structuredData' => $structuredData,
+                'contactEmail' => $settings['email'] ?? 'contact@nissaawards.com',
+                'contactPhone' => $settings['phone'] ?? '+92 309 7961212',
+            ]));
         });
     }
 }

@@ -1,7 +1,13 @@
 <?php
 
+use App\Http\Controllers\AgentDiscoveryController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/robots.txt', [AgentDiscoveryController::class, 'robots']);
+Route::get('/sitemap.xml', [AgentDiscoveryController::class, 'sitemap']);
+Route::get('/llms.txt', [AgentDiscoveryController::class, 'llmsTxt']);
+Route::get('/.well-known/mcp/server-card.json', [AgentDiscoveryController::class, 'mcpServerCard']);
 
 /*
 |--------------------------------------------------------------------------

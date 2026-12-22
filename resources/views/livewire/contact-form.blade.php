@@ -5,7 +5,7 @@
         </div>
     @endif
 
-    <form wire:submit.prevent="submit" class="space-y-6">
+    <form wire:submit.prevent="submit" class="space-y-6" toolname="nissa_contact_form" tooldescription="Send a message to the Nissa Awards team about nominations, sponsorship, or the event.">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
                 <label class="block text-sm font-bold text-nissa-dark mb-2">Your Name *</label>

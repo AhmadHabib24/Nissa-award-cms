@@ -3,24 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ isset($seo) && $seo ? $seo->title : View::yieldContent('title', 'Nissa Awards') }}</title>
+    @php
+        $resolvedTitle = trim(View::yieldContent('title')) !== '' ? View::yieldContent('title') : ($pageTitle ?? 'Nissa Awards');
+        $resolvedDescription = $pageDescription ?? 'Nissa Awards celebrates women empowerment, leadership, and innovation.';
+        $resolvedCanonical = $pageCanonical ?? url()->current();
+        $resolvedMarkdown = $agentMarkdownUrl ?? (url()->current().'?format=markdown');
+        $mailto = $contactEmail ?? 'contact@nissaawards.com';
+        $telRaw = $contactPhone ?? '+92 309 7961212';
+        $telHref = preg_replace('/[^\d+]/', '', $telRaw);
+    @endphp
+    <title>{{ $resolvedTitle }}</title>
+    <meta name="description" content="{{ $resolvedDescription }}">
+    <link rel="canonical" href="{{ $resolvedCanonical }}">
+    <link rel="alternate" type="text/markdown" href="{{ $resolvedMarkdown }}" title="Markdown version">
+    <link rel="describedby" type="text/plain" href="{{ rtrim(config('app.url'), '/') }}/llms.txt">
+    <meta name="nissa-contact" content="{{ json_encode(['email' => $mailto, 'phone' => $telRaw]) }}">
     @if(isset($seo) && $seo)
-        @if($seo->description)<meta name="description" content="{{ $seo->description }}">@endif
         @if($seo->keywords)<meta name="keywords" content="{{ $seo->keywords }}">@endif
-        @if($seo->robots)<meta name="robots" content="{{ $seo->robots }}">@endif
-        @if($seo->canonical_url)<link rel="canonical" href="{{ $seo->canonical_url }}">@endif
+        <meta name="robots" content="{{ $seo->robots ?? 'index, follow' }}">
         
         <!-- Open Graph -->
-        <meta property="og:title" content="{{ $seo->og_title ?? $seo->title }}">
-        <meta property="og:description" content="{{ $seo->og_description ?? $seo->description }}">
+        <meta property="og:title" content="{{ $seo->og_title ?? $seo->title ?? $resolvedTitle }}">
+        <meta property="og:description" content="{{ $seo->og_description ?? $seo->description ?? $resolvedDescription }}">
         @if($seo->og_image)<meta property="og:image" content="{{ asset('storage/'.$seo->og_image) }}">@endif
-        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:url" content="{{ $resolvedCanonical }}">
         <meta property="og:type" content="website">
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="{{ $seo->twitter_card ?? 'summary_large_image' }}">
-        <meta name="twitter:title" content="{{ $seo->og_title ?? $seo->title }}">
-        <meta name="twitter:description" content="{{ $seo->og_description ?? $seo->description }}">
+        <meta name="twitter:title" content="{{ $seo->og_title ?? $seo->title ?? $resolvedTitle }}">
+        <meta name="twitter:description" content="{{ $seo->og_description ?? $seo->description ?? $resolvedDescription }}">
         @if($seo->og_image)<meta name="twitter:image" content="{{ asset('storage/'.$seo->og_image) }}">@endif
 
         @if($seo->schema_markup)
@@ -28,6 +40,15 @@
                 {!! $seo->schema_markup !!}
             </script>
         @endif
+    @else
+        <meta name="robots" content="index, follow">
+        <meta property="og:title" content="{{ $resolvedTitle }}">
+        <meta property="og:description" content="{{ $resolvedDescription }}">
+        <meta property="og:url" content="{{ $resolvedCanonical }}">
+        <meta property="og:type" content="website">
+    @endif
+    @if(isset($structuredData))
+        <script type="application/ld+json">{!! json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @endif
     <link rel="icon" type="image/png" href="{{ asset('images/nisaalogo.png') }}">
     <!-- Fonts -->
@@ -194,11 +215,11 @@
                         <div class="flex flex-col space-y-4 text-sm text-gray-400">
                             <div class="flex items-start space-x-3">
                                 <i class="fa-solid fa-envelope text-nissa-magenta mt-1"></i>
-                                <span>{{ $settings['email'] ?? 'contact@nissaawards.com' }}</span>
+                                <a href="mailto:{{ $mailto }}" class="hover:text-nissa-pink transition">{{ $mailto }}</a>
                             </div>
                             <div class="flex items-start space-x-3">
                                 <i class="fa-solid fa-phone text-nissa-magenta mt-1"></i>
-                                <span>{{ $settings['phone'] ?? '+92 309 7961212' }}</span>
+                                <a href="tel:{{ $telHref }}" class="hover:text-nissa-pink transition">{{ $telRaw }}</a>
                             </div>
                             <div class="flex items-start space-x-3">
                                 <i class="fa-solid fa-location-dot text-nissa-magenta mt-1"></i>
