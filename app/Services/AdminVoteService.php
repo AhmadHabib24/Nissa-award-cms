@@ -29,6 +29,7 @@ class AdminVoteService
                 'verified_at' => $now,
                 'ip_address' => null,
                 'status' => 'valid',
+                'source' => 'admin',
                 'reason' => $note,
                 'created_at' => $now,
                 'updated_at' => $now,

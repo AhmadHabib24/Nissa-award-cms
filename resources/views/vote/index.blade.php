@@ -36,6 +36,10 @@
             </div>
         @endif
 
+        @if(!$votingPublic)
+            <p class="text-center text-sm text-gray-600 mb-8 max-w-2xl mx-auto">Public vote counts and voting are currently turned off in admin. Nominee profiles remain visible.</p>
+        @endif
+
         @if($categories->isEmpty() && $nominees->isEmpty())
             <div class="py-16 bg-white rounded-xl shadow-sm border border-gray-100 text-center">
                 <p class="text-gray-500">Voting categories will be announced soon.</p>
@@ -96,11 +100,21 @@
                                     <p class="text-gray-600 text-sm mb-6 line-clamp-3 flex-grow">{{ $nominee->bio }}</p>
                                 @endif
 
-                                <button type="button"
-                                    @click="votingModalOpen = true; selectedNomineeId = '{{ $nominee->id }}'; selectedNomineeName = {{ json_encode($nominee->name) }}"
-                                    class="mt-auto w-full bg-nissa-magenta text-white py-3 rounded-full font-bold uppercase tracking-widest hover:bg-nissa-pink transition shadow-lg">
-                                    Vote Now
-                                </button>
+                                @if($votingPublic)
+                                    @if($nominee->votes_count)
+                                        <p class="text-xs font-bold text-gray-500 mb-3"><i class="fa-solid fa-check-to-slot text-nissa-magenta mr-1"></i>{{ $nominee->votes_count }} votes</p>
+                                    @endif
+                                    <button type="button"
+                                        @click="votingModalOpen = true; selectedNomineeId = '{{ $nominee->id }}'; selectedNomineeName = {{ json_encode($nominee->name) }}"
+                                        class="mt-auto w-full bg-nissa-magenta text-white py-3 rounded-full font-bold uppercase tracking-widest hover:bg-nissa-pink transition shadow-lg">
+                                        Vote Now
+                                    </button>
+                                @else
+                                    <button type="button" disabled
+                                        class="mt-auto w-full bg-gray-300 text-gray-500 py-3 rounded-full font-bold uppercase tracking-widest cursor-not-allowed">
+                                        Voting locked
+                                    </button>
+                                @endif
                             </div>
                         </div>
                     @empty
@@ -119,38 +133,11 @@
         @endif
     </div>
 
-    <div x-show="votingModalOpen" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-black bg-opacity-50 backdrop-blur-sm">
-        <div @click.away="votingModalOpen = false" class="relative w-full max-w-md p-4 bg-white rounded-3xl shadow-2xl m-4 transform transition-all">
-            <button type="button" @click="votingModalOpen = false" class="absolute top-4 right-4 text-gray-400 hover:text-nissa-dark">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
-
-            <div class="p-6 text-center">
-                <div class="w-16 h-16 rounded-full bg-nissa-pink/20 flex items-center justify-center mx-auto mb-4 text-nissa-magenta text-2xl">
-                    <i class="fa-solid fa-envelope-open-text"></i>
-                </div>
-                <h3 class="mb-2 text-2xl font-bold text-nissa-dark">Verify Your Vote</h3>
-                <p class="text-gray-500 text-sm mb-6">You are voting for <strong class="text-nissa-magenta" x-text="selectedNomineeName"></strong>. Please enter your name, email, and phone number to confirm.</p>
-
-                <form :action="'/vote/' + selectedNomineeId" method="POST">
-                    @csrf
-                    <input type="hidden" name="return_category" value="{{ $showAll ? 'all' : ($category?->id ?? 'all') }}">
-                    <div class="mb-4">
-                        <input type="text" name="voter_name" required placeholder="Enter your full name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
-                    </div>
-                    <div class="mb-4">
-                        <input type="email" name="voter_email" required placeholder="Enter your email address" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
-                    </div>
-                    <div class="mb-4">
-                        <input type="tel" name="voter_phone" required placeholder="Enter your phone number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
-                    </div>
-                    <button type="submit" class="w-full text-white bg-nissa-magenta hover:bg-nissa-pink font-bold rounded-xl text-lg px-5 py-3 text-center transition shadow-md">
-                        Submit Vote
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <x-vote-verification-modal
+        :captcha-question="$captcha['question']"
+        :return-category="$showAll ? 'all' : ($category?->id ?? 'all')"
+        :voting-public="$votingPublic"
+    />
 
 </div>
 @endsection

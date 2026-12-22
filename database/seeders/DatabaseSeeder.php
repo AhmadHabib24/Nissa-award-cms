@@ -74,6 +74,7 @@ class DatabaseSeeder extends Seeder
 
         \App\Models\Setting::updateOrCreate(['key' => 'email'], ['value' => 'contact@nissaawards.com']);
         \App\Models\Setting::updateOrCreate(['key' => 'phone'], ['value' => '+92 309 7961212']);
+        \App\Models\Setting::updateOrCreate(['key' => 'website_voting_public'], ['value' => '1']);
 
         \App\Models\Announcement::updateOrCreate(
             ['title' => 'Award Ceremony Registration'],

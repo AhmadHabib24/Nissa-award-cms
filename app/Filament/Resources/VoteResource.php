@@ -51,17 +51,27 @@ class VoteResource extends Resource
                 Forms\Components\TextInput::make('ip_address')
                     ->maxLength(255)
                     ->default(null),
+                Forms\Components\Select::make('source')
+                    ->options([
+                        'user' => 'Public user',
+                        'admin' => 'Admin added',
+                    ])
+                    ->disabled()
+                    ->dehydrated(),
                 Forms\Components\Select::make('status')
                     ->options([
                         'valid' => 'Valid',
-                        'suspicious' => 'Suspicious',
+                        'suspicious' => 'Suspicious / warning',
                         'rejected' => 'Rejected',
                     ])
                     ->default('valid')
-                    ->required(),
-                Forms\Components\TextInput::make('reason')
-                    ->maxLength(255)
-                    ->default(null),
+                    ->required()
+                    ->helperText('Mark suspicious or rejected if the vote looks like a bot or is invalid.'),
+                Forms\Components\Textarea::make('reason')
+                    ->label('Admin warning / notes')
+                    ->rows(3)
+                    ->columnSpanFull()
+                    ->placeholder('e.g. Duplicate email attempt, invalid phone, bot suspected…'),
             ]);
     }
 
@@ -96,6 +106,19 @@ class VoteResource extends Resource
                         'warning' => 'suspicious',
                         'danger' => 'rejected',
                     ]),
+                Tables\Columns\TextColumn::make('reason')
+                    ->label('Warning')
+                    ->limit(40)
+                    ->tooltip(fn (?string $state): ?string => $state)
+                    ->placeholder('—')
+                    ->toggleable(),
+                Tables\Columns\TextColumn::make('source')
+                    ->badge()
+                    ->colors([
+                        'gray' => 'admin',
+                        'info' => 'user',
+                    ])
+                    ->toggleable(isToggledHiddenByDefault: true),
                 Tables\Columns\TextColumn::make('ip_address')
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->searchable(),

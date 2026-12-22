@@ -19,6 +19,8 @@
     :categories="$categories"
     :show-all="$showAll"
     :category-filter="$categoryFilter"
+    :voting-public="$votingPublic"
+    :captcha-question="$captcha['question']"
 />
 
 <x-hall-of-fame :pastWinners="$pastWinners" />

@@ -3,6 +3,8 @@
     'categories' => collect(),
     'showAll' => true,
     'categoryFilter' => 'all',
+    'votingPublic' => true,
+    'captchaQuestion' => '0 + 0',
 ])
 <section class="py-20 bg-nissa-light" x-data="{ votingModalOpen: false, selectedNomineeId: null, selectedNomineeName: '' }">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -33,6 +35,10 @@
             </div>
         @endif
 
+        @if(!$votingPublic)
+            <p class="text-sm text-gray-600 mb-8 max-w-xl mx-auto">Vote counts and public voting are temporarily hidden. Nominees are still listed below.</p>
+        @endif
+
         <div class="max-w-xl mx-auto mb-10 text-left">
             <label for="featured-category" class="text-xs font-bold uppercase tracking-widest text-nissa-magenta block text-center mb-2">Filter by category</label>
             <form method="GET" action="{{ route('home') }}">
@@ -58,14 +64,24 @@
                         <h3 class="font-bold text-lg">{{ $nominee->name }}</h3>
                         <p class="text-nissa-sage text-sm font-medium mb-4">{{ $nominee->category->name ?? 'Nominee' }}</p>
                         <div class="mt-auto flex justify-between items-center gap-2">
-                            <span class="inline-flex items-center bg-gray-100 text-gray-700 rounded-full px-3 py-1 text-xs font-bold">
-                                <i class="fa-solid fa-check-to-slot mr-1 text-nissa-magenta"></i> {{ $nominee->votes_count ?? 0 }} Votes
-                            </span>
-                            <button type="button"
-                                @click="votingModalOpen = true; selectedNomineeId = '{{ $nominee->id }}'; selectedNomineeName = {{ json_encode($nominee->name) }}"
-                                class="bg-nissa-magenta text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide hover:bg-nissa-pink transition shrink-0">
-                                Vote
-                            </button>
+                            @if($votingPublic)
+                                <span class="inline-flex items-center bg-gray-100 text-gray-700 rounded-full px-3 py-1 text-xs font-bold">
+                                    <i class="fa-solid fa-check-to-slot mr-1 text-nissa-magenta"></i> {{ $nominee->votes_count ?? 0 }} Votes
+                                </span>
+                                <button type="button"
+                                    @click="votingModalOpen = true; selectedNomineeId = '{{ $nominee->id }}'; selectedNomineeName = {{ json_encode($nominee->name) }}"
+                                    class="bg-nissa-magenta text-white px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide hover:bg-nissa-pink transition shrink-0">
+                                    Vote
+                                </button>
+                            @else
+                                <span class="inline-flex items-center bg-gray-100 text-gray-400 rounded-full px-3 py-1 text-xs font-bold">
+                                    <i class="fa-solid fa-lock mr-1"></i> Votes hidden
+                                </span>
+                                <button type="button" disabled
+                                    class="bg-gray-300 text-gray-500 px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide cursor-not-allowed shrink-0">
+                                    Locked
+                                </button>
+                            @endif
                         </div>
                     </div>
                 </div>
@@ -83,36 +99,10 @@
         @endif
     </div>
 
-    <div x-show="votingModalOpen" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overflow-x-hidden bg-black bg-opacity-50 backdrop-blur-sm">
-        <div @click.away="votingModalOpen = false" class="relative w-full max-w-md p-4 bg-white rounded-3xl shadow-2xl m-4 transform transition-all">
-            <button type="button" @click="votingModalOpen = false" class="absolute top-4 right-4 text-gray-400 hover:text-nissa-dark">
-                <i class="fa-solid fa-xmark text-xl"></i>
-            </button>
-
-            <div class="p-6 text-center">
-                <div class="w-16 h-16 rounded-full bg-nissa-pink/20 flex items-center justify-center mx-auto mb-4 text-nissa-magenta text-2xl">
-                    <i class="fa-solid fa-envelope-open-text"></i>
-                </div>
-                <h3 class="mb-2 text-2xl font-bold text-nissa-dark">Verify Your Vote</h3>
-                <p class="text-gray-500 text-sm mb-6">You are voting for <strong class="text-nissa-magenta" x-text="selectedNomineeName"></strong>. Please enter your name, email, and phone number to confirm.</p>
-
-                <form :action="'/vote/' + selectedNomineeId" method="POST">
-                    @csrf
-                    <input type="hidden" name="return_category" value="{{ $showAll ? 'all' : $categoryFilter }}">
-                    <div class="mb-4">
-                        <input type="text" name="voter_name" required placeholder="Enter your full name" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
-                    </div>
-                    <div class="mb-4">
-                        <input type="email" name="voter_email" required placeholder="Enter your email address" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
-                    </div>
-                    <div class="mb-4">
-                        <input type="tel" name="voter_phone" required placeholder="Enter your phone number" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-nissa-magenta focus:border-nissa-magenta outline-none transition">
-                    </div>
-                    <button type="submit" class="w-full text-white bg-nissa-magenta hover:bg-nissa-pink font-bold rounded-xl text-lg px-5 py-3 text-center transition shadow-md">
-                        Submit Vote
-                    </button>
-                </form>
-            </div>
-        </div>
-    </div>
+    <x-vote-verification-modal
+        :captcha-question="$captchaQuestion"
+        :return-category="$showAll ? 'all' : $categoryFilter"
+        return-destination="home"
+        :voting-public="$votingPublic"
+    />
 </section>

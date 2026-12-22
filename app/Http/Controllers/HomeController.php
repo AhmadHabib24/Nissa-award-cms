@@ -9,6 +9,8 @@ use App\Models\Partner;
 use App\Models\PastWinner;
 use App\Models\TeamMember;
 use App\Models\VideoGallery;
+use App\Support\VoteCaptcha;
+use App\Support\VotingSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
@@ -55,7 +57,7 @@ class HomeController extends Controller
         $nomineesQuery = Nominee::query()
             ->select(['id', 'name', 'category_id', 'profile_photo', 'profession'])
             ->with(['category:id,name'])
-            ->withCount('votes')
+            ->withCount(['votes as votes_count' => fn ($query) => $query->where('status', 'valid')])
             ->where('status', 'approved')
             ->orderBy('name');
 
@@ -67,10 +69,15 @@ class HomeController extends Controller
             ->paginate(12, ['*'], 'nominee_page')
             ->withQueryString();
 
+        $captcha = VoteCaptcha::refresh();
+        $votingPublic = VotingSettings::isPublicVisible();
+
         return view('welcome', array_merge($static, compact(
             'featuredNominees',
             'showAll',
             'categoryFilter',
+            'captcha',
+            'votingPublic',
         )));
     }
 }
